@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: CERN
+# SPDX-License-Identifier: Apache-2.0
+
+name: Deploy Fork Preview
+
+on:
+  push:
+    branches:
+      - main
+      - 'fix/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.136.0'
+
+      - name: Build
+        run: hugo --minify --baseURL "https://shreyasbakare.github.io/FCCAnalysesWeb/"
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./public
