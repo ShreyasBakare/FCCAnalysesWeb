@@ -1,0 +1,75 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,minimal-ui"><title>Examples | FCCAnalyses</title>
+<meta name=description content="Common analysis framework for the Future Circular Collider"><meta name=author content="CERN"><link rel=icon type=image/x-icon href=/img/favicon.ico><meta property="og:site_name" content="Examples | FCCAnalyses"><meta property="og:title" content="Examples | FCCAnalyses"><meta property="og:description" content="Examples for the FCCAnalyses Framework"><meta property="og:image" content="https://shreyasbakare.github.io/img/FCC-Circle_Main_RGB_Black.png"><meta property="og:url" content="https://shreyasbakare.github.io/FCCAnalysesWeb/examples/"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><link rel=stylesheet href=/css/style.css></head><body><header><div class=brand><img alt="FCC Logo" src=/img/FCC-Circle_Main_RGB_Black.png>
+<a href=/>FCCAnalyses</a><p><em>Common analysis framework for the Future Circular Collider</em></p></div><ul class=navbar><li><a href=/FCCAnalysesWeb/>Introduction</a></li><li><a href=/FCCAnalysesWeb/quick-start/>Quick Start</a></li><li><a class=external href=https://hep-fcc.github.io/fcc-tutorials/ target=_blank rel=noopener>Tutorials</a></li><li class=dropdown><a href=# class="dropbtn active">Documentation &#9662;</a><div class=dropdown-content><a class=active href=/FCCAnalysesWeb/examples/>Examples</a>
+<a class=external href=https://hep-fcc.github.io/FCCAnalyses/man/latest/ target=_blank rel=noopener>Manual Pages</a>
+<a class=external href=https://hep-fcc.github.io/FCCAnalyses/doc/latest target=_blank rel=noopener>Reference</a></div></li><li class=dropdown><a href=# class=dropbtn>Auxiliary &#9662;</a><div class=dropdown-content><a class=external href=https://hep-fcc.github.io/FCCAnalyses/dev/bench target=_blank rel=noopener>Benchmarks</a>
+<a href=/FCCAnalysesWeb/common-files/>Common Files</a></div></li><li><a class=external href=https://github.com/HEP-FCC/FCCAnalyses target=_blank rel=noopener>Repository</a></li><li><a class=external href=https://fccsw-forum.web.cern.ch/c/fccanalysis/9 target=_blank rel=noopener>Forum</a></li></ul><p>&#8592; <a class=back href=/>back</a></p></header><article><h1>Examples</h1><h2 id=example-analysis>Example analysis <a class=permalink href=#example-analysis>#</a></h2><p>To better explain the FCCAnalyses workflow let&rsquo;s run our example
+analysis. The analysis should be located at
+<code>examples/FCCee/higgs/mH-recoil/mumu/</code>.</p><h3 id=pre-selection>Pre-selection <a class=permalink href=#pre-selection>#</a></h3><p>The pre-selection runs over already existing and properly registered
+FCCSW EDM4hep events. The dataset names with the corresponding
+statistics can be found
+<a href=https://fcc-physics-events.web.cern.ch/FCCee/spring2021/Delphesevents_IDEA.php class=external target=_blank rel=noopener>here</a>
+for the IDEA spring 2021 campaign. The <code>processList</code> is a
+dictionary of processes, each process having its own dictionary of
+parameters. For example</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#e6db74>&#39;p8_ee_ZH_ecm240&#39;</span>:{<span style=color:#e6db74>&#39;fraction&#39;</span>:<span style=color:#ae81ff>0.2</span>, <span style=color:#e6db74>&#39;chunks&#39;</span>:<span style=color:#ae81ff>2</span>, <span style=color:#e6db74>&#39;output&#39;</span>:<span style=color:#e6db74>&#39;p8_ee_ZH_ecm240_out&#39;</span>}
+</span></span></code></pre></div><p>where <code>p8_ee_ZH_ecm240</code> should match an existing sample in
+the database, <code>fraction</code> is the fraction of the sample you
+want to run on (default is 1), <code>chunks</code> is the number of
+jobs to run (you will have the corresponding number of output files)
+and <code>output</code> in case you need to change the name of the
+output file (please note that then the sample will not be matched in
+the database for <code>finalSel.py</code> histograms normalisation).
+The other parameters are explained in
+<a href=https://github.com/HEP-FCC/FCCAnalyses/blob/master/examples/FCCee/higgs/mH-recoil/mumu/analysis_stage1.py class=external target=_blank rel=noopener>the example file</a>
+.</p><p>To run the pre-selection stage of the example analysis run:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-bash data-lang=bash><span style=display:flex><span>fccanalysis run examples/FCCee/higgs/mH-recoil/mumu/analysis_stage1.py
+</span></span></code></pre></div><p>This will create the output files in the
+<code>ZH_mumu_recoil/stage1</code> subdirectory of the output directory
+specified with parameter <code>outDir</code> in the file.</p><p>You also have the possibility to bypass the samples specified in the
+<code>processList</code> variable by using command line parameter
+<code>--output</code>, like so:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-bash data-lang=bash><span style=display:flex><span>fccanalysis run examples/FCCee/higgs/mH-recoil/mumu/analysis_stage1.py <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span><span style=color:#ae81ff></span>     --output &lt;myoutput.root&gt; <span style=color:#ae81ff>\
+</span></span></span><span style=display:flex><span><span style=color:#ae81ff></span>     --files-list &lt;file.root or file1.root file2.root or file*.root&gt;
+</span></span></code></pre></div><p>The example analysis consists of two pre-selection stages, to run the
+second one slightly alter the previous command:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-bash data-lang=bash><span style=display:flex><span>fccanalysis run examples/FCCee/higgs/mH-recoil/mumu/analysis_stage2.py
+</span></span></code></pre></div><h4 id=pre-selection-on-batch-htcondor>Pre-selection on batch (HTCondor) <a class=permalink href=#pre-selection-on-batch-htcondor>#</a></h4><p>It is also possible to run the pre-selection step on the batch. For that
+the <code>runBatch</code> parameter needs to be set to true. Please make
+sure you select a long enough <code>batchQueue</code> and that your
+computing group is properly set <code>compGroup</code> (as you might not
+have the right to use the default one <code>group_u_FCC.local_gen</code>
+as it requires being part of the FCC computing e-group
+<code>fcc-experiments-comp</code>). When running on batch, you should
+use the <code>chunk</code> parameter for each sample in your
+<code>processList</code> such that you benefit from high
+parallelisation.</p><h3 id=final-selection>Final selection <a class=permalink href=#final-selection>#</a></h3><p>The final selection runs on the pre-selection files that were produced
+in the
+<a href=#pre-selection>Pre-selection</a>
+stages. In the
+configuration file <code>analysis_final.py</code> various cuts are
+defined to be run on and the final variables to be stored in both a
+<code>TTree</code> and histograms. This is why the variables need extra
+fields like <code>title</code>, number of bins and range for the
+histogram creation. In the example analysis it can be run like this:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-bash data-lang=bash><span style=display:flex><span>fccanalysis final examples/FCCee/higgs/mH-recoil/mumu/analysis_final.py
+</span></span></code></pre></div><p>This will create 2 files per selection
+<code>SAMPLENAME_SELECTIONNAME.root</code> for the <code>TTree</code>
+and <code>SAMPLENAME_SELECTIONNAME_histo.root</code> for the histograms.
+<code>SAMPLENAME</code> and <code>SELECTIONNAME</code> correspond to the
+name of the sample and selection respectively in the configuration file.</p><h3 id=plotting>Plotting <a class=permalink href=#plotting>#</a></h3><p>The plotting analysis file <code>analysis_plots.py</code> contains not
+only details for the rendering of the plots but also ways of combining
+samples for plotting. In the example analysis it can be run in the
+following manner:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-bash data-lang=bash><span style=display:flex><span>fccanalysis plots examples/FCCee/higgs/mH-recoil/mumu/analysis_plots.py
+</span></span></code></pre></div><p>Resulting plots will be located in the <code>outdir</code> defined in the
+analysis file.</p><h2 id=compiling-framework-with-cmake>Compiling framework with CMake <a class=permalink href=#compiling-framework-with-cmake>#</a></h2><p>In order to customize installation of the locally compiled FCCAnalyses
+one can compile the framework using standard CMake commands:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-bash data-lang=bash><span style=display:flex><span>git clone git@github.com:&lt;your_github_handle&gt;/FCCAnalyses.git
+</span></span><span style=display:flex><span>cd FCCAnalyses
+</span></span><span style=display:flex><span>git remote add upstream git@github.com:HEP-FCC/FCCAnalyses.git
+</span></span><span style=display:flex><span>git fetch upstream
+</span></span><span style=display:flex><span>source setup.sh
+</span></span><span style=display:flex><span>mkdir build install
+</span></span><span style=display:flex><span>cd build
+</span></span><span style=display:flex><span>cmake .. -DCMAKE_INSTALL_PREFIX<span style=color:#f92672>=</span>../install
+</span></span><span style=display:flex><span>make install
+</span></span><span style=display:flex><span>cd ..
+</span></span><span style=display:flex><span>fccanalysis run analysis_script.py
+</span></span></code></pre></div></article><footer><p>&copy; Copyright 2026, CERN. Content licensed under
+<a href=https://creativecommons.org/licenses/by/4.0/ class=external target=_blank rel=noopener>CC-BY-4.0</a>.
+<a href=/license/>Full license details</a></p></footer></body></html>

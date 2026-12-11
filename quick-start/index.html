@@ -1,0 +1,67 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,minimal-ui"><title>Quick Start | FCCAnalyses</title>
+<meta name=description content="Common analysis framework for the Future Circular Collider"><meta name=author content="CERN"><link rel=icon type=image/x-icon href=/img/favicon.ico><meta property="og:site_name" content="Quick Start | FCCAnalyses"><meta property="og:title" content="Quick Start | FCCAnalyses"><meta property="og:description" content="Quick Start with the FCCAnalyses Framework"><meta property="og:image" content="https://shreyasbakare.github.io/img/FCC-Circle_Main_RGB_Black.png"><meta property="og:url" content="https://shreyasbakare.github.io/FCCAnalysesWeb/quick-start/"><meta property="og:type" content="website"><meta property="og:locale" content="en_US"><link rel=stylesheet href=/css/style.css></head><body><header><div class=brand><img alt="FCC Logo" src=/img/FCC-Circle_Main_RGB_Black.png>
+<a href=/>FCCAnalyses</a><p><em>Common analysis framework for the Future Circular Collider</em></p></div><ul class=navbar><li><a href=/FCCAnalysesWeb/>Introduction</a></li><li><a class=active href=/FCCAnalysesWeb/quick-start/>Quick Start</a></li><li><a class=external href=https://hep-fcc.github.io/fcc-tutorials/ target=_blank rel=noopener>Tutorials</a></li><li class=dropdown><a href=# class=dropbtn>Documentation &#9662;</a><div class=dropdown-content><a href=/FCCAnalysesWeb/examples/>Examples</a>
+<a class=external href=https://hep-fcc.github.io/FCCAnalyses/man/latest/ target=_blank rel=noopener>Manual Pages</a>
+<a class=external href=https://hep-fcc.github.io/FCCAnalyses/doc/latest target=_blank rel=noopener>Reference</a></div></li><li class=dropdown><a href=# class=dropbtn>Auxiliary &#9662;</a><div class=dropdown-content><a class=external href=https://hep-fcc.github.io/FCCAnalyses/dev/bench target=_blank rel=noopener>Benchmarks</a>
+<a href=/FCCAnalysesWeb/common-files/>Common Files</a></div></li><li><a class=external href=https://github.com/HEP-FCC/FCCAnalyses target=_blank rel=noopener>Repository</a></li><li><a class=external href=https://fccsw-forum.web.cern.ch/c/fccanalysis/9 target=_blank rel=noopener>Forum</a></li></ul><p>&#8592; <a class=back href=/>back</a></p></header><article><h1>Quick Start</h1><h2 id=obtaining-fccanalyses>Obtaining FCCAnalyses <a class=permalink href=#obtaining-fccanalyses>#</a></h2><h3 id=from-the-key4hep-stack>From the Key4hep stack <a class=permalink href=#from-the-key4hep-stack>#</a></h3><p>As mentioned on the main page, one can obtain already compiled,
+ready to use, FCCAnalyses by sourcing the
+<a href=https://key4hep.github.io/key4hep-doc/ class=external target=_blank rel=noopener>Key4hep</a>
+stack:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-bash data-lang=bash><span style=display:flex><span>source /cvmfs/sw.hsf.org/key4hep/setup.sh
+</span></span></code></pre></div><h3 id=from-github>From GitHub <a class=permalink href=#from-github>#</a></h3><p>If any adjustments are needed, one can compile it locally, first fork the
+<a href=https://github.com/HEP-FCC/FCCAnalyses target=_blank>project on GitHub</a> and after that run the
+following commands:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-bash data-lang=bash><span style=display:flex><span>git clone git@github.com:&lt;your_github_handle&gt;/FCCAnalyses.git
+</span></span><span style=display:flex><span>cd FCCAnalyses
+</span></span><span style=display:flex><span>git remote add upstream git@github.com:HEP-FCC/FCCAnalyses.git
+</span></span><span style=display:flex><span>git fetch upstream
+</span></span><span style=display:flex><span>source setup.sh
+</span></span><span style=display:flex><span>fccanalysis build -j <span style=color:#ae81ff>8</span>
+</span></span></code></pre></div><p>The <code>setup.sh</code> script can take command line options and
+allows to select different Key4hep stacks. Use
+<code>source setup.sh -h</code> to get the full list of the available
+options:</p><pre tabindex=0><code>USAGE: source setup.sh [-h, -l, -n, -p, -b]
+       -h/--help           Show this help and exit
+       -l/--latest         Setup the latest release of the Key4hep stack
+       -n/--nightlies      Setup the latest nightlies version of the Key4hep stack
+       -p/--pinned         Setup the pinned version of the Key4hep stack
+       -b/--from-build     Setup the version of the Key4hep stack used for the latest local build
+
+The setup script defaults to using the pinned stack. If the pinned stack is not set,
+the latest stable release is used instead.
+</code></pre><h2 id=creating-analysis-script>Creating analysis script <a class=permalink href=#creating-analysis-script>#</a></h2><p>The analysis creation involves writing a valid Python script, which
+contains a mandatory class called <code>Analysis</code> with several
+required methods. There can be several stages of the analysis and for
+each stage a separate analysis script needs to be written.</p><p>The first required method of the <code>Analysis</code> class, the
+<code>__init__()</code> method, initializes the analysis and controls its
+behavior, there are several required attributes and many optional ones.
+For the evolving list see the
+<a href=https://hep-fcc.github.io/FCCAnalyses/man/latest/fccanalysis-script.html class=external target=_blank rel=noopener>manual page: fccanalysis-script(7)</a>
+.</p><p>Second required method creates and manipulates the dataframe itself.
+It is called <code>analyzers()</code> and it is required to return the
+last version of the dataframe.</p><p>The final required method, <code>output()</code> is required to return
+list of columns which will be saved to the output ROOT file.</p><p>Together the skeleton of an analysis script looks similar to this:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#66d9ef>class</span> <span style=color:#a6e22e>Analysis</span>():
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>def</span> __init__(self, cmdline_args):
+</span></span><span style=display:flex><span>        <span style=color:#f92672>...</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>def</span> <span style=color:#a6e22e>analyzers</span>(self, dframe):
+</span></span><span style=display:flex><span>        dframe2 <span style=color:#f92672>=</span> (
+</span></span><span style=display:flex><span>            dframe
+</span></span><span style=display:flex><span>            <span style=color:#75715e># define the muon collection</span>
+</span></span><span style=display:flex><span>            <span style=color:#f92672>.</span>Define(<span style=color:#e6db74>&#34;muons&#34;</span>,
+</span></span><span style=display:flex><span>                    <span style=color:#e6db74>&#34;ReconstructedParticle::get(Muon0, ReconstructedParticles)&#34;</span>)
+</span></span><span style=display:flex><span>            <span style=color:#f92672>...</span>
+</span></span><span style=display:flex><span>        )
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>return</span> dframe2
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>    <span style=color:#66d9ef>def</span> <span style=color:#a6e22e>output</span>(self):
+</span></span><span style=display:flex><span>        <span style=color:#66d9ef>return</span> [<span style=color:#e6db74>&#34;muons&#34;</span>, <span style=color:#e6db74>&#34;muon_mass&#34;</span>]
+</span></span></code></pre></div><h2 id=running-the-analysis>Running the analysis <a class=permalink href=#running-the-analysis>#</a></h2><p>Running the analysis script can be done using <code>fccanalysis run</code>
+command:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4><code class=language-bash data-lang=bash><span style=display:flex><span>fccanalysis run analysis_script.py
+</span></span></code></pre></div><p>To have read access to the FCC centrally produced physics datasets, one
+needs to be subscribed to the following e-group (with owner approval)
+<code>fcc-eos-access</code>. The information regarding the available
+datasets can be found
+<a href=https://fcc-physics-events.web.cern.ch/ target=_blank>here</a>.</p><h2 id=demos>Demos <a class=permalink href=#demos>#</a></h2><p>Sourcing of the Key4hep stack and running of the example analysis:</p><script async data-rows=14 id=asciicast-L8YePtAMCWSCZV8ueDTZWhpDN src=https://asciinema.org/a/L8YePtAMCWSCZV8ueDTZWhpDN.js></script><p>Downloading of the FCCAnalyses from GitHub and building it locally:</p><script async data-rows=14 id=asciicast-KN170yd8EcsxrgqJU1c4AA9X6 src=https://asciinema.org/a/KN170yd8EcsxrgqJU1c4AA9X6.js></script></article><footer><p>&copy; Copyright 2026, CERN. Content licensed under
+<a href=https://creativecommons.org/licenses/by/4.0/ class=external target=_blank rel=noopener>CC-BY-4.0</a>.
+<a href=/license/>Full license details</a></p></footer></body></html>
